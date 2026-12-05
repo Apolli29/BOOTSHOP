@@ -10,7 +10,7 @@
         <EntityTypeShape EntityType="BOOTSHOPModel.Discounts" Width="1.5" PointX="3.75" PointY="8.75" IsExpanded="true" />
         <EntityTypeShape EntityType="BOOTSHOPModel.OrderItems" Width="1.5" PointX="8.25" PointY="4.5" IsExpanded="true" />
         <EntityTypeShape EntityType="BOOTSHOPModel.Orders" Width="1.5" PointX="3" PointY="3.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="BOOTSHOPModel.ProductInfo" Width="1.5" PointX="3.75" PointY="11.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="BOOTSHOPModel.ProductInfo" Width="2.25" PointX="3.75" PointY="11.125" IsExpanded="true" />
         <EntityTypeShape EntityType="BOOTSHOPModel.Products" Width="1.5" PointX="6" PointY="3.5" IsExpanded="true" />
         <EntityTypeShape EntityType="BOOTSHOPModel.Roles" Width="1.5" PointX="1.5" PointY="13.125" IsExpanded="true" />
         <EntityTypeShape EntityType="BOOTSHOPModel.Size" Width="1.5" PointX="0.75" PointY="4.75" IsExpanded="true" />
