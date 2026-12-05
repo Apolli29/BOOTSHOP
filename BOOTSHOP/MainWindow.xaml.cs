@@ -13,6 +13,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using BOOTSHOP.Windows;
 
 namespace BOOTSHOP
 {
@@ -142,7 +143,7 @@ namespace BOOTSHOP
                 return;
             }
 
-            bool isInOrder = db.OrderDetails.Any(od => od.ProductID == selectedProduct.ProductID);
+            bool isInOrder = db.OrderItems.Any(od => od.ProductsID == selectedProduct.ProductsID);
 
             if (isInOrder)
             {
