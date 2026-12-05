@@ -89,7 +89,7 @@ namespace BOOTSHOP
                 return new SolidColorBrush(Colors.LightGray);
 
             if (product.DiscountId > 15)
-                return new SolidColorBrush((Color)ColorConverter.ConvertFromString("#483D8B"));
+                return new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2E8B57"));
 
             return new SolidColorBrush(Colors.White);
         }
