@@ -8,6 +8,8 @@
         Title="LoginWindow" Height="450" Width="800">
     <Grid Background="White">
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="300">
+            <TextBlock Text="Добро Пожаловать!" FontSize="30" FontWeight="Bold" HorizontalAlignment="Center" Margin="0, 0, 0, 23" 
+                       Foreground="{StaticResource AccentColor}"/>
             <Image Source="/images/icon.png" Height="80" Margin="0, 0, 0, 20"/>
             <TextBlock Text="Вход в систему" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0, 0, 0, 20"
                        Foreground="{StaticResource AccentColor}"/>
