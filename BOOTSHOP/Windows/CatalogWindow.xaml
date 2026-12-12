@@ -1,0 +1,86 @@
+﻿<Window x:Class="BOOTSHOP.Windows.CatalogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:BOOTSHOP.Windows"
+        mc:Ignorable="d"
+        Title="CatalogWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"></RowDefinition>
+            <RowDefinition></RowDefinition>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="{StaticResource AdditionalColorBrush}">
+            <Grid>
+                <StackPanel HorizontalAlignment="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="ООО Обувь" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    <Image Source="/Images/Icon.png" HorizontalAlignment="Left"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <TextBlock x:Name="UserNameBox" Text="{Binding FullName}" VerticalAlignment="Center" Margin="10"/>
+                    <Button x:Name="LogoutButton" Content="Выйти из аккаунта" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10" Click="LogoutButton_Click" Visibility="Collapsed"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <ListView x:Name="ProductsList" Grid.Row="1" d:ItemsSource="{d:SampleData ItemCount=5}" HorizontalContentAlignment="Stretch">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="Black" BorderThickness="1" Margin="0,5" Style="{StaticResource DiscountBorder}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                                <ColumnDefinition></ColumnDefinition>
+                                <ColumnDefinition Width="150"></ColumnDefinition>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Margin="10">
+                                <Image Source="{Binding Image, TargetNullValue='pack://application:,,,/Images/picture.png', FallbackValue='pack://application:,,,/Images/picture.png'}"></Image>
+                            </Border>
+                            <Border Grid.Column="1" Margin="10,15">
+                                <StackPanel>
+                                    <TextBlock TextWrapping="Wrap">
+                                    <Run Text="{Binding CategoryName, Mode=OneWay}"></Run>
+                                    <Run Text=" | "></Run>
+                                    <Run Text="{Binding Name, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock TextWrapping="Wrap">
+                                    <Run Text="Описание: "></Run>
+                                    <Run Text="{Binding Description}"></Run>
+                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Производитель: "/>
+                                        <TextBlock Text="{Binding ManufacturerName}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Поставщик: "/>
+                                        <TextBlock Text="{Binding SupplierName}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Цена: "/>
+                                        <TextBlock Text="{Binding Price}" Style="{StaticResource AccentColor}"/>
+                                        <TextBlock Text="{Binding TotalPrice}" Style="{StaticResource AccentColor}" Margin="10,0,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Единица измерения: "/>
+                                        <TextBlock Text="{Binding UnitOfMeasure}"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="Количество на складе: "/>
+                                        <TextBlock x:Name="ProductQuantityText" Text="{Binding Quantity}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="Действующая скидка:"/>
+                                    <TextBlock Text="{Binding Discount}" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Window>
