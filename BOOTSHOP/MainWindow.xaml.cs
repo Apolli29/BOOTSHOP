@@ -38,7 +38,7 @@ namespace BOOTSHOP
             lblFio.Text = CurrentUser.FullName + " (" + CurrentUser.RoleName + ")";
 
             allProducts = db.Products
-                .Include("Categories")
+                .Include("Category")
                 .Include("Manufacturers")
                 .Include("Suppliers")
                 .ToList();
