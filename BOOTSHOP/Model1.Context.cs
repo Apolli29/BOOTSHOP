@@ -13,10 +13,10 @@ namespace BOOTSHOP
     using System.Data.Entity;
     using System.Data.Entity.Infrastructure;
     
-    public partial class BOOTSHOPEntities1 : DbContext
+    public partial class BOOTSHOPEntities2 : DbContext
     {
-        public BOOTSHOPEntities1()
-            : base("name=BOOTSHOPEntities1")
+        public BOOTSHOPEntities2()
+            : base("name=BOOTSHOPEntities2")
         {
         }
     

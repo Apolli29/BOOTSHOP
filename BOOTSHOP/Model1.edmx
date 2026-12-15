@@ -281,7 +281,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Users__RolesId__4E88ABD4">
+        <Association Name="FK__Users__RolesId__628FA481">
           <End Role="Roles" Type="Self.Roles" Multiplicity="1" />
           <End Role="Users" Type="Self.Users" Multiplicity="*" />
           <ReferentialConstraint>
@@ -370,7 +370,7 @@ FROM [dbo].[Raw.ProductInfo] AS [Raw_ProductInfo]</DefiningQuery>
             <End Role="ProductInfo" EntitySet="ProductInfo" />
             <End Role="Products" EntitySet="Products" />
           </AssociationSet>
-          <AssociationSet Name="FK__Users__RolesId__4E88ABD4" Association="Self.FK__Users__RolesId__4E88ABD4">
+          <AssociationSet Name="FK__Users__RolesId__628FA481" Association="Self.FK__Users__RolesId__628FA481">
             <End Role="Roles" EntitySet="Roles" />
             <End Role="Users" EntitySet="Users" />
           </AssociationSet>
@@ -479,7 +479,7 @@ FROM [dbo].[Raw.ProductInfo] AS [Raw_ProductInfo]</DefiningQuery>
           </Key>
           <Property Name="RolesId" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="RoleName" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
-          <NavigationProperty Name="Users" Relationship="Self.FK__Users__RolesId__4E88ABD4" FromRole="Roles" ToRole="Users" />
+          <NavigationProperty Name="Users" Relationship="Self.FK__Users__RolesId__628FA481" FromRole="Roles" ToRole="Users" />
         </EntityType>
         <EntityType Name="Size">
           <Key>
@@ -518,7 +518,7 @@ FROM [dbo].[Raw.ProductInfo] AS [Raw_ProductInfo]</DefiningQuery>
           <Property Name="Password" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="RolesId" Type="Int32" Nullable="false" />
           <NavigationProperty Name="Orders" Relationship="Self.FK__Orders__UserId__6C190EBB" FromRole="Users" ToRole="Orders" />
-          <NavigationProperty Name="Roles" Relationship="Self.FK__Users__RolesId__4E88ABD4" FromRole="Users" ToRole="Roles" />
+          <NavigationProperty Name="Roles" Relationship="Self.FK__Users__RolesId__628FA481" FromRole="Users" ToRole="Roles" />
         </EntityType>
         <EntityType Name="Raw_ProductInfo">
           <Key>
@@ -651,7 +651,7 @@ FROM [dbo].[Raw.ProductInfo] AS [Raw_ProductInfo]</DefiningQuery>
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <Association Name="FK__Users__RolesId__4E88ABD4">
+        <Association Name="FK__Users__RolesId__628FA481">
           <End Role="Roles" Type="Self.Roles" Multiplicity="1" />
           <End Role="Users" Type="Self.Users" Multiplicity="*" />
           <ReferentialConstraint>
@@ -663,7 +663,7 @@ FROM [dbo].[Raw.ProductInfo] AS [Raw_ProductInfo]</DefiningQuery>
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityContainer Name="BOOTSHOPEntities1" annotation:LazyLoadingEnabled="true">
+        <EntityContainer Name="BOOTSHOPEntities2" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="Address" EntityType="Self.Address" />
           <EntitySet Name="Category" EntityType="Self.Category" />
           <EntitySet Name="Discounts" EntityType="Self.Discounts" />
@@ -717,7 +717,7 @@ FROM [dbo].[Raw.ProductInfo] AS [Raw_ProductInfo]</DefiningQuery>
             <End Role="Size" EntitySet="Size" />
             <End Role="Products" EntitySet="Products" />
           </AssociationSet>
-          <AssociationSet Name="FK__Users__RolesId__4E88ABD4" Association="Self.FK__Users__RolesId__4E88ABD4">
+          <AssociationSet Name="FK__Users__RolesId__628FA481" Association="Self.FK__Users__RolesId__628FA481">
             <End Role="Roles" EntitySet="Roles" />
             <End Role="Users" EntitySet="Users" />
           </AssociationSet>
@@ -727,7 +727,7 @@ FROM [dbo].[Raw.ProductInfo] AS [Raw_ProductInfo]</DefiningQuery>
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="Хранилище BOOTSHOPModelContainer" CdmEntityContainer="BOOTSHOPEntities1">
+        <EntityContainerMapping StorageEntityContainer="Хранилище BOOTSHOPModelContainer" CdmEntityContainer="BOOTSHOPEntities2">
           <EntitySetMapping Name="Address">
             <EntityTypeMapping TypeName="BOOTSHOPModel.Address">
               <MappingFragment StoreEntitySet="Address">

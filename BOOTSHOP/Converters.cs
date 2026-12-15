@@ -17,10 +17,18 @@ namespace BOOTSHOP
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             string path = value as string;
-            if (string.IsNullOrEmpty(path))
-                return "/images/picture.png";
 
-            string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", path);
+            if (string.IsNullOrWhiteSpace(path))
+                return new BitmapImage(new Uri("/images/picture.png", UriKind.Relative));
+
+            string fileName = Path.GetFileName(path.Replace('/', '\\'));
+
+            string fullPath = Path.Combine(
+                AppDomain.CurrentDomain.BaseDirectory,
+                "images",
+                fileName
+            );
+
             if (File.Exists(fullPath))
             {
                 BitmapImage img = new BitmapImage();
@@ -30,7 +38,20 @@ namespace BOOTSHOP
                 img.EndInit();
                 return img;
             }
-            return "/images/picture.png";
+
+            try
+            {
+                BitmapImage img = new BitmapImage();
+                img.BeginInit();
+                img.UriSource = new Uri("/images/" + fileName, UriKind.Relative);
+                img.CacheOption = BitmapCacheOption.OnLoad;
+                img.EndInit();
+                return img;
+            }
+            catch
+            {
+                return new BitmapImage(new Uri("/images/picture.png", UriKind.Relative));
+            }
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
@@ -44,7 +65,7 @@ namespace BOOTSHOP
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             if (value == null) return Visibility.Collapsed;
-            int discount = System.Convert.ToInt32(value);
+            decimal discount = System.Convert.ToDecimal(value);
             return discount > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
@@ -62,7 +83,7 @@ namespace BOOTSHOP
             if (product == null) return "0 руб.";
 
             decimal price = product.Price;
-            int discount = (int)product.DiscountId;
+            decimal discount = product.Discounts?.DiscountPrice ?? 0;
 
             if (discount > 0)
             {
@@ -86,9 +107,9 @@ namespace BOOTSHOP
             if (product == null) return new SolidColorBrush(Colors.White);
 
             if (product.StockQuantity == 0)
-                return new SolidColorBrush(Colors.LightGray);
+                return new SolidColorBrush(Colors.LightBlue);
 
-            if (product.DiscountId > 15)
+            if (product.Discounts != null && product.Discounts.DiscountPrice > 15)
                 return new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2E8B57"));
 
             return new SolidColorBrush(Colors.White);

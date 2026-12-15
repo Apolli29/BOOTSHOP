@@ -1,6 +1,7 @@
 ﻿using BOOTSHOP.Windows;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -13,7 +14,6 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using BOOTSHOP.Windows;
 
 namespace BOOTSHOP
 {
@@ -22,7 +22,7 @@ namespace BOOTSHOP
     /// </summary>
     public partial class MainWindow : Window
     {
-        private BOOTSHOPEntities1 db = new BOOTSHOPEntities1();
+        private BOOTSHOPEntities2 db = new BOOTSHOPEntities2();
         private List<Products> allProducts;
         private ProductEditWindow _editWindow;
 
@@ -39,20 +39,40 @@ namespace BOOTSHOP
 
             allProducts = db.Products
                 .Include("Category")
-                .Include("Manufacturers")
-                .Include("Suppliers")
+                .Include("ProductInfo")
+                .Include("Discounts")
+                .Include("Size")
                 .ToList();
 
+            LoadSupplierFilter();
             ApplyFiltersAndSort();
+        }
+
+        private void LoadSupplierFilter()
+        {
+            cmbFilterSupplier.Items.Clear();
+            cmbFilterSupplier.Items.Add(new ComboBoxItem { Content = "Все поставщики", IsSelected = true });
+
+            var suppliers = db.ProductInfo
+                .Select(p => p.ProviderName)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            foreach (var s in suppliers)
+            {
+                if (!string.IsNullOrEmpty(s))
+                    cmbFilterSupplier.Items.Add(new ComboBoxItem { Content = s });
+            }
         }
 
         private void ApplyRolePermissions()
         {
             if (CurrentUser.IsManager || CurrentUser.IsAdmin)
+            {
                 btnOrders.Visibility = Visibility.Visible;
-
-            if (CurrentUser.IsManager || CurrentUser.IsAdmin)
                 pnlControls.Visibility = Visibility.Visible;
+            }
 
             if (CurrentUser.IsAdmin)
             {
@@ -60,6 +80,7 @@ namespace BOOTSHOP
                 btnDelete.Visibility = Visibility.Visible;
             }
         }
+
         private void ApplyFiltersAndSort()
         {
             if (allProducts == null) return;
@@ -67,30 +88,34 @@ namespace BOOTSHOP
             IEnumerable<Products> query = allProducts;
 
             string searchText = txtSearch.Text.Trim().ToLower();
+
             if (!string.IsNullOrEmpty(searchText))
             {
                 query = query.Where(p =>
                     (p.ProductName != null && p.ProductName.ToLower().Contains(searchText)) ||
                     (p.Articul != null && p.Articul.ToLower().Contains(searchText)) ||
-                    (p.ProductInfo != null && p.ProductInfo.ToLower().Contains(searchText)) ||
+                    (p.Info != null && p.Info.ToLower().Contains(searchText)) ||
+                    (p.Unit != null && p.Unit.ToLower().Contains(searchText)) ||
                     (p.Category != null && p.Category.CategoryType != null && p.Category.CategoryType.ToLower().Contains(searchText)) ||
-                    (p.ManufacturerName != null && p.Manufacturers.ManufacturerName != null && p.Manufacturers.ManufacturerName.ToLower().Contains(searchText)) ||
-                    (p.Suppliers != null && p.Suppliers.SupplierName != null && p.Suppliers.SupplierName.ToLower().Contains(searchText))
+                    (p.ProductInfo != null && p.ProductInfo.ManufacturerName != null && p.ProductInfo.ManufacturerName.ToLower().Contains(searchText)) ||
+                    (p.ProductInfo != null && p.ProductInfo.ProviderName != null && p.ProductInfo.ProviderName.ToLower().Contains(searchText))
                 );
             }
 
-            if (cmbFilterDiscount.SelectedItem is ComboBoxItem selectedFilter)
+            if (cmbFilterSupplier.SelectedItem is ComboBoxItem selectedSupplier)
             {
-                string filterText = selectedFilter.Content.ToString();
-                if (filterText == "0 - 11,99%")
-                    query = query.Where(p => p.DiscountId >= 0 && p.DiscountId <= 11);
-                else if (filterText == "12 - 18,99%")
-                    query = query.Where(p => p.DiscountId >= 12 && p.DiscountId <= 18);
-                else if (filterText == "19% и более")
-                    query = query.Where(p => p.DiscountId >= 19);
+                string supplierName = selectedSupplier.Content.ToString();
+
+                if (supplierName != "Все поставщики")
+                {
+                    query = query.Where(p =>
+                        p.ProductInfo != null &&
+                        p.ProductInfo.ProviderName == supplierName);
+                }
             }
 
             bool isAscending = true;
+
             if (cmbSortDir.SelectedItem is ComboBoxItem dirItem)
             {
                 if (dirItem.Content.ToString() == "По убыванию")
@@ -98,17 +123,26 @@ namespace BOOTSHOP
             }
 
             string sortBy = "По цене";
+
             if (cmbSortBy.SelectedItem is ComboBoxItem sortItem)
             {
                 sortBy = sortItem.Content.ToString();
             }
 
             if (sortBy == "По цене")
-                query = isAscending ? query.OrderBy(p => p.Price) : query.OrderByDescending(p => p.Price);
+                query = isAscending
+                    ? query.OrderBy(p => p.Price)
+                    : query.OrderByDescending(p => p.Price);
+
             else if (sortBy == "По скидке")
-                query = isAscending ? query.OrderBy(p => p.DiscountId) : query.OrderByDescending(p => p.DiscountId);
+                query = isAscending
+                    ? query.OrderBy(p => p.Discounts != null ? p.Discounts.DiscountPrice : 0)
+                    : query.OrderByDescending(p => p.Discounts != null ? p.Discounts.DiscountPrice : 0);
+
             else if (sortBy == "По остатку")
-                query = isAscending ? query.OrderBy(p => p.StockQuantity) : query.OrderByDescending(p => p.StockQuantity);
+                query = isAscending
+                    ? query.OrderBy(p => p.StockQuantity)
+                    : query.OrderByDescending(p => p.StockQuantity);
 
             icProducts.ItemsSource = query.ToList();
         }
@@ -118,7 +152,7 @@ namespace BOOTSHOP
             ApplyFiltersAndSort();
         }
 
-        private void CmbFilterDiscount_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void CmbFilterSupplier_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ApplyFiltersAndSort();
         }
@@ -126,6 +160,17 @@ namespace BOOTSHOP
         private void CmbSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             ApplyFiltersAndSort();
+        }
+
+        private void IcProducts_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (!CurrentUser.IsAdmin) return;
+
+            var selected = icProducts.SelectedItem as Products;
+
+            if (selected == null) return;
+
+            OpenEditWindow(selected);
         }
 
         private void BtnAdd_Click(object sender, RoutedEventArgs e)
@@ -136,25 +181,37 @@ namespace BOOTSHOP
         private void BtnDelete_Click(object sender, RoutedEventArgs e)
         {
             var selectedProduct = icProducts.SelectedItem as Products;
+
             if (selectedProduct == null)
             {
-                MessageBox.Show("Пожалуйста, выберите товар для удаления.",
-                                "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    "Пожалуйста, выберите товар для удаления.",
+                    "Внимание",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 return;
             }
 
-            bool isInOrder = db.OrderItems.Any(od => od.ProductsID == selectedProduct.ProductsID);
+            bool isInOrder = db.OrderItems.Any(
+                oi => oi.ProductsId == selectedProduct.ProductsId);
 
             if (isInOrder)
             {
-                MessageBox.Show($"Нельзя удалить товар \"{selectedProduct.ProductName}\", так как он уже присутствует в оформленных заказах.",
-                                "Ошибка удаления", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    $"Нельзя удалить товар \"{selectedProduct.ProductName}\", так как он уже присутствует в оформленных заказах.",
+                    "Ошибка удаления",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
                 return;
             }
 
             MessageBoxResult result = MessageBox.Show(
                 $"Вы действительно хотите безвозвратно удалить товар \"{selectedProduct.ProductName}\"?",
-                "Подтверждение удаления", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                "Подтверждение удаления",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
 
             if (result == MessageBoxResult.Yes)
             {
@@ -162,25 +219,33 @@ namespace BOOTSHOP
                 {
                     if (!string.IsNullOrEmpty(selectedProduct.Photo))
                     {
-                        string fullPath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "images", selectedProduct.Photo);
+                        string fullPath = System.IO.Path.Combine(
+                            AppDomain.CurrentDomain.BaseDirectory,
+                            "images",
+                            selectedProduct.Photo);
+
                         if (System.IO.File.Exists(fullPath))
-                        {
                             System.IO.File.Delete(fullPath);
-                        }
                     }
 
                     db.Products.Remove(selectedProduct);
                     db.SaveChanges();
 
-                    MessageBox.Show("Товар успешно удален из базы данных.",
-                                    "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(
+                        "Товар успешно удален из базы данных.",
+                        "Успех",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information);
 
                     LoadData();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Произошла ошибка при удалении товара: " + ex.Message,
-                                    "Ошибка базы данных", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show(
+                        "Произошла ошибка при удалении товара: " + ex.Message,
+                        "Ошибка базы данных",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Error);
                 }
             }
         }
@@ -188,8 +253,10 @@ namespace BOOTSHOP
         private void BtnLogout_Click(object sender, RoutedEventArgs e)
         {
             CurrentUser.Clear();
+
             LoginWindow login = new LoginWindow();
             login.Show();
+
             this.Close();
         }
 
@@ -203,7 +270,12 @@ namespace BOOTSHOP
         {
             if (_editWindow != null && _editWindow.IsVisible)
             {
-                MessageBox.Show("Окно редактирования уже открыто! Закройте его, чтобы продолжить.", "Внимание", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    "Окно редактирования уже открыто! Закройте его, чтобы продолжить.",
+                    "Внимание",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
                 _editWindow.Activate();
                 return;
             }
