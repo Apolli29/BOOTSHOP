@@ -182,7 +182,7 @@
       <LastGenOutput>Model1.Designer.cs</LastGenOutput>
     </EntityDeploy>
     <None Include="docs\ER_DIAGRAM_BOOTSHOP.pdf" />
-    <None Include="docs\Демидова.docx" />
+    <None Include="docs\Демидова.pdf" />
     <None Include="Model1.edmx.diagram">
       <DependentUpon>Model1.edmx</DependentUpon>
     </None>
